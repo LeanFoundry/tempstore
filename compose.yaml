@@ -1,0 +1,40 @@
+services:
+  tempstore:
+    build: .
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      ADDR: ":8080"
+      DATA_DIR: /data
+      DEFAULT_TTL: "${DEFAULT_TTL:-30m}"
+      MAX_TTL: "${MAX_TTL:-168h}"
+      MAX_FILE_SIZE: "${MAX_FILE_SIZE:-104857600}"
+      CLEANUP_INTERVAL: "${CLEANUP_INTERVAL:-30s}"
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      UPLOAD_TOKEN: "${UPLOAD_TOKEN:-}"
+    volumes:
+      - tempstore-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/tempstore", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    labels:
+      # Optional Traefik routing; ignored when Traefik is not running.
+      - "traefik.enable=true"
+      - "traefik.http.routers.tempstore.rule=Host(`${TRAEFIK_HOST:-tempstore.localhost}`)"
+      - "traefik.http.routers.tempstore.entrypoints=${TRAEFIK_ENTRYPOINT:-web}"
+      - "traefik.http.routers.tempstore.service=tempstore"
+      - "traefik.http.services.tempstore.loadbalancer.server.port=8080"
+
+volumes:
+  tempstore-data:

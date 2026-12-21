@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Share files with a link that expires. Simple temporary file storage.">
+  <title>Tempstore — a little less permanent</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Tempstore home"><span class="brand-mark" aria-hidden="true">t.</span>Tempstore</a>
+      <nav class="header-nav" aria-label="Main navigation"><span class="header-note">Here for now. Not forever.</span><a href="#docs">Docs &amp; API</a></nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Temporary file sharing</p>
+        <h1 id="page-title">Send it.<br><span>Let it go.</span></h1>
+        <p class="intro-copy">A simple home for files that don’t need to stay. Upload anything, share a link, and choose when it disappears.</p>
+      </section>
+
+      <section class="upload-card" aria-labelledby="upload-title">
+        <div class="section-heading"><h2 id="upload-title">A file, a link, a little time.</h2><span class="step-label" aria-hidden="true">01 / Upload</span></div>
+        <div id="config-notice" class="notice" role="status">Loading upload settings…</div>
+        <button id="retry-config" class="text-button" type="button" hidden>Try loading settings again</button>
+        <form id="upload-form">
+          <fieldset id="upload-controls" disabled>
+            <legend class="visually-hidden">Upload files</legend>
+            <input id="file-input" type="file" multiple class="visually-hidden" aria-label="Choose files to upload" tabindex="-1">
+            <button id="dropzone" class="dropzone" type="button" aria-describedby="drop-help file-limits">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="drop-title">Drop your files here</span>
+              <span id="drop-help">or <span class="inline-link">browse files</span> · you can paste files, too</span>
+              <span id="file-limits" class="small">Any file type · fetching limits</span>
+            </button>
+
+            <div id="selection" class="selection" hidden>
+              <div class="selection-heading"><h3>Ready to send <span id="selection-count"></span></h3><button id="clear-files" class="text-button" type="button">Clear files</button></div>
+              <ul id="selected-files" class="selected-files"></ul>
+            </div>
+
+            <div class="settings-grid">
+              <div class="field">
+                <label for="expiry">Keep files for</label>
+                <select id="expiry" name="expiry" aria-describedby="expiry-help"></select>
+                <p id="expiry-help" class="field-help"></p>
+              </div>
+              <div id="custom-expiry" class="field" hidden>
+                <label for="custom-duration">Custom duration</label>
+                <div class="duration-inputs"><input id="custom-duration" type="number" min="1" step="1" inputmode="numeric" value="1" aria-describedby="custom-help"><select id="custom-unit" aria-label="Duration unit"><option value="1">Seconds</option><option value="60" selected>Minutes</option><option value="3600">Hours</option><option value="86400">Days</option></select></div>
+                <p id="custom-help" class="field-help">Enter a whole number.</p>
+              </div>
+              <div id="token-field" class="field" hidden>
+                <label for="upload-token">Upload token</label>
+                <input id="upload-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="token-help">
+                <p id="token-help" class="field-help">Required by this server. Kept in this tab only.</p>
+              </div>
+            </div>
+            <div class="upload-footer"><p class="small">Anyone with the link can download.<br>Image previews stay local until you upload.</p><button id="upload-button" class="primary-button" type="submit">Upload files <span aria-hidden="true">↗</span></button></div>
+          </fieldset>
+        </form>
+        <div id="upload-progress" class="progress-area" hidden>
+          <div class="progress-heading"><span id="progress-label">Uploading…</span><button id="cancel-upload" class="text-button" type="button">Cancel remaining uploads</button></div>
+          <progress id="progress-bar" max="100" value="0" aria-label="Current file upload progress"></progress>
+          <p id="progress-detail" class="small"></p>
+        </div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+
+      <section id="results-section" class="results-section" aria-labelledby="results-title" hidden>
+        <div class="section-heading"><h2 id="results-title">Ready to share</h2><span class="step-label" aria-hidden="true">02 / Share</span></div>
+        <p class="results-help">Save your links before leaving. They’re only shown in this tab.</p>
+        <ul id="results" class="results"></ul>
+      </section>
+
+      <section id="docs" class="docs-section" aria-labelledby="docs-title">
+        <div class="section-heading"><h2 id="docs-title">Docs &amp; API</h2><a href="#upload-title">Back to upload</a></div>
+        <p class="docs-intro">From your browser or your terminal. Every file gets its own temporary download link.</p>
+        <details open>
+          <summary>Upload and share files</summary>
+          <div class="docs-body">
+            <ol>
+              <li>Drop files into the upload area, browse your device, or paste files from your clipboard. All file types are accepted.</li>
+              <li>Pasted, dropped, or selected raster images show a local thumbnail before upload. Unsupported or unreadable images can still be uploaded as files. Previews are not uploaded separately.</li>
+              <li>Choose <strong>Keep files for</strong>, or select <strong>Custom duration</strong> and enter seconds, minutes, hours, or days.</li>
+              <li>Select <strong>Upload files</strong>. Multiple files upload one at a time. If the server requires an upload token, enter it first.</li>
+              <li>Use <strong>Copy link</strong> to share a file. Opening its link downloads the file, without an inline preview.</li>
+            </ol>
+            <p id="docs-limits">Current size and lifetime limits are shown above the upload area.</p>
+            <p>Save your links before leaving: this page does not keep a history after a reload. Failed files remain selected so you can retry.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Expiration and automatic deletion</summary>
+          <div class="docs-body">
+            <p>The lifetime starts when each upload finishes, not when you select the file. Expired links immediately reject new downloads with <code>404</code>.</p>
+            <p>Expired files and their metadata are automatically removed from storage on the next background cleanup pass. No one needs to visit the URL. Disk removal may happen shortly after link expiry, depending on the server’s cleanup interval.</p>
+            <p>Cleanup also runs when the server starts, removing files that expired while it was stopped. A download already in progress may finish; expiry cannot revoke copies someone has already downloaded.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Upload with curl</summary>
+          <div class="docs-body">
+            <p>Send one file per request to <code>POST /api/files</code> as multipart form data. Replace <code>./example.zip</code> with your file path. Omit <code>expires_in</code> to use the server’s default lifetime.</p>
+            <pre><code id="docs-upload-example">curl --fail-with-body \
+  -F 'file=@./example.zip' \
+  -F 'expires_in=30m' \
+  'https://files.example.com/api/files'</code></pre>
+            <p>The API accepts positive Go durations such as <code>60s</code>, <code>30m</code>, <code>24h</code>, or <code>168h</code>, up to the server’s maximum. For one day use <code>24h</code>, not <code>1d</code>. Either multipart field order works.</p>
+            <p id="docs-auth-status">If upload authentication is enabled, add the following header. Export your token in your shell first; never include it in the download link.</p>
+            <pre><code>-H "Authorization: Bearer $UPLOAD_TOKEN"</code></pre>
+            <p>A successful upload returns <code>201</code> and JSON with <code>id</code>, <code>filename</code>, <code>size</code> (bytes), <code>expires_at</code> (RFC3339), and <code>url</code>. Use the returned URL; do not construct object IDs or filenames yourself.</p>
+            <p>If <code>url</code> starts with <code>/</code>, prepend this site’s origin before sharing it outside this page.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Download, status codes, and troubleshooting</summary>
+          <div class="docs-body">
+            <p>Download the returned link with <code>curl --fail -OJ 'DOWNLOAD_URL'</code>. Replace <code>DOWNLOAD_URL</code> with the actual link. <code>HEAD</code> retrieves headers only; byte-range requests are supported.</p>
+            <dl class="docs-statuses">
+              <dt>400</dt><dd>Invalid lifetime or multipart request. Supply one <code>file</code> field and at most one <code>expires_in</code> field.</dd>
+              <dt>401</dt><dd>The required upload token is missing or incorrect.</dd>
+              <dt>404</dt><dd>The download link is incorrect, missing, or expired.</dd>
+              <dt>413</dt><dd>The upload is too large. A reverse proxy may impose a smaller limit than the application.</dd>
+              <dt>500</dt><dd>The server could not store the file. Contact the operator.</dd>
+            </dl>
+            <p>Application errors return JSON with an <code>error</code> message. Proxy errors may use a different format. If copying is unavailable, select the link and copy it manually.</p>
+            <p>Client settings: <a href="/api/config"><code>GET /api/config</code></a>. Server health: <a href="/healthz"><code>GET /healthz</code></a>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Privacy and service limits</summary>
+          <div class="docs-body">
+            <p><strong>Anyone with a link can download the file until expiry.</strong> An upload token restricts uploads only; it does not make shared links private. The browser keeps the token in this tab only.</p>
+            <p>There is no file listing, manual deletion endpoint, or S3-compatible API. Expiry uses ordinary filesystem deletion, not guaranteed secure erasure. This is temporary sharing, not a backup service.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer class="site-footer"><span>Less clutter. More breathing room.</span><span>Tempstore · Temporary by design</span></footer>
+  </div>
+</body>
+</html>
